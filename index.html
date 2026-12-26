@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Червяк БОМЖ — Калькулятор цен</title>
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: #f4f4f4; color: #222; }
+        
+        /* Хедер */
+        header {
+            background: #c62828;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Центрируем заголовок */
+            position: relative;      /* Для абсолютного позиционирования иконки */
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            min-height: 64px;
+        }
+        header img {
+            position: absolute;
+            left: 16px;              /* Иконка всегда слева */
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #fff;
+            padding: 2px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            letter-spacing: 0.5px;
+            text-align: center;
+            /* Небольшой отступ, чтобы на узких экранах текст не наезжал на иконку */
+            padding-left: 40px; 
+            padding-right: 40px;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .tab.active {
+            color: #c62828;
+            border-bottom-color: #c62828;
+            background: #fff5f5;
+        }
+
+        /* Контент */
+        .container { padding: 16px; max-width: 800px; margin: 0 auto; }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Форма ввода */
+        .input-card {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .field { flex: 1; min-width: 120px; display: flex; flex-direction: column; }
+        .field label { font-size: 0.8rem; color: #666; margin-bottom: 4px; }
+        .field input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button.add-btn {
+            width: 100%;
+            padding: 12px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.add-btn:active { background: #9a1c1c; }
+
+        /* Список позиций */
+        .item {
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border-left: 5px solid #c62828;
+        }
+        .item.best { border-left-color: #2e7d32; background: #f1f8e9; }
+        .item-info { flex: 1; }
+        .item-title { font-weight: bold; font-size: 1rem; }
+        .item-sub { font-size: 0.85rem; color: #555; margin-top: 4px; }
+        .item-price { font-size: 1.2rem; font-weight: bold; color: #c62828; text-align: right; }
+        .item.best .item-price { color: #2e7d32; }
+        .delete-btn {
+            background: none; border: none; color: #999; font-size: 1.2rem; cursor: pointer; margin-left: 10px;
+        }
+        .delete-btn:hover { color: #c62828; }
+
+        .badge {
+            display: inline-block;
+            background: #2e7d32;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .empty { text-align: center; color: #888; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="icon-192.png" alt="Иконка">
+    <h1>Червяк БОМЖ</h1>
+</header>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('mass')">Масса</div>
+    <div class="tab" onclick="switchTab('piece')">Штучно</div>
+</div>
+
+<div class="container">
+    <!-- РАЗДЕЛ МАССА -->
+    <div id="mass" class="section active">
+        <div class="input-card">
+            <div class="row">
+                <div class="field">
+                    <label>Название (колбаса и т.д.)</label>
+                    <input type="text" id="mass-name" placeholder="Например: Колбаса №1">
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Вес (грамм)</label>
+                    <input type="number" id="mass-weight" placeholder="500" min="0">
+                </div>
+                <div class="field">
+                    <label>Цена (₽)</label>
+                    <input type="number" id="mass-price" placeholder="450" min="0">
+                </div>
+                <div class="field">
+                    <label>Скидка (%)</label>
+                    <input type="number" id="mass-discount" placeholder="0" min="0" max="100" value="0">
+                </div>
+            </div>
+            <button class="add-btn" onclick="addMassItem()">+ Добавить позицию</button>
+        </div>
+        <div id="mass-list"></div>
+    </div>
+
+    <!-- РАЗДЕЛ ШТУЧНО -->
+    <div id="piece" class="section">
+        <div class="input-card">
+            <div class="row">
+                <div class="field">
+                    <label>Название (бумага, пачка и т.д.)</label>
+                    <input type="text" id="piece-name" placeholder="Например: Бумага 24 шт">
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Кол-во штук в упаковке</label>
+                    <input type="number" id="piece-count" placeholder="24" min="1">
+                </div>
+                <div class="field">
+                    <label>Цена упаковки (₽)</label>
+                    <input type="number" id="piece-price" placeholder="600" min="0">
+                </div>
+                <div class="field">
+                    <label>Скидка (%)</label>
+                    <input type="number" id="piece-discount" placeholder="0" min="0" max="100" value="0">
+                </div>
+            </div>
+            <button class="add-btn" onclick="addPieceItem()">+ Добавить позицию</button>
+        </div>
+        <div id="piece-list"></div>
+    </div>
+</div>
+
+<script>
+    let massItems = JSON.parse(localStorage.getItem('massItems')) || [];
+    let pieceItems = JSON.parse(localStorage.getItem('pieceItems')) || [];
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById(tab).classList.add('active');
+    }
+
+    // --- МАССА ---
+    function addMassItem() {
+        const name = document.getElementById('mass-name').value.trim() || 'Без названия';
+        const weight = parseFloat(document.getElementById('mass-weight').value);
+        const price = parseFloat(document.getElementById('mass-price').value);
+        const discount = parseFloat(document.getElementById('mass-discount').value) || 0;
+
+        if (!weight || weight <= 0 || !price || price <= 0) {
+            alert('Введите корректный вес и цену!');
+            return;
+        }
+
+        const priceWithDiscount = price * (1 - discount / 100);
+        const pricePerGram = priceWithDiscount / weight;
+        const pricePerKg = pricePerGram * 1000;
+
+        massItems.push({
+            id: Date.now(),
+            name, weight, price, discount,
+            priceWithDiscount, pricePerGram, pricePerKg
+        });
+
+        saveAndRender();
+        document.getElementById('mass-name').value = '';
+        document.getElementById('mass-weight').value = '';
+        document.getElementById('mass-price').value = '';
+        document.getElementById('mass-discount').value = '0';
+    }
+
+    // --- ШТУЧНО ---
+    function addPieceItem() {
+        const name = document.getElementById('piece-name').value.trim() || 'Без названия';
+        const count = parseInt(document.getElementById('piece-count').value);
+        const price = parseFloat(document.getElementById('piece-price').value);
+        const discount = parseFloat(document.getElementById('piece-discount').value) || 0;
+
+        if (!count || count <= 0 || !price || price <= 0) {
+            alert('Введите корректное количество штук и цену!');
+            return;
+        }
+
+        const priceWithDiscount = price * (1 - discount / 100);
+        const pricePerPiece = priceWithDiscount / count;
+
+        pieceItems.push({
+            id: Date.now(),
+            name, count, price, discount,
+            priceWithDiscount, pricePerPiece
+        });
+
+        saveAndRender();
+        document.getElementById('piece-name').value = '';
+        document.getElementById('piece-count').value = '';
+        document.getElementById('piece-price').value = '';
+        document.getElementById('piece-discount').value = '0';
+    }
+
+    function deleteItem(type, id) {
+        if (type === 'mass') massItems = massItems.filter(i => i.id !== id);
+        else pieceItems = pieceItems.filter(i => i.id !== id);
+        saveAndRender();
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('massItems', JSON.stringify(massItems));
+        localStorage.setItem('pieceItems', JSON.stringify(pieceItems));
+        renderMass();
+        renderPiece();
+    }
+
+    function renderMass() {
+        const container = document.getElementById('mass-list');
+        if (massItems.length === 0) {
+            container.innerHTML = '<div class="empty">Пока нет позиций. Добавьте колбасу для сравнения.</div>';
+            return;
+        }
+
+        const minGram = Math.min(...massItems.map(i => i.pricePerGram));
+        container.innerHTML = massItems.map(item => {
+            const isBest = item.pricePerGram === minGram;
+            return `
+                <div class="item ${isBest ? 'best' : ''}">
+                    <div class="item-info">
+                        <div class="item-title">${item.name} ${isBest ? '<span class="badge">Выгодно</span>' : ''}</div>
+                        <div class="item-sub">
+                            Вес: ${item.weight} г | Цена: ${item.price} ₽ 
+                            ${item.discount > 0 ? `(-${item.discount}% = ${item.priceWithDiscount.toFixed(2)} ₽)` : ''}
+                            <br>
+                            <b>${(item.pricePerGram * 100).toFixed(2)} ₽ / 100 г</b> | ${item.pricePerKg.toFixed(2)} ₽ / кг
+                        </div>
+                    </div>
+                    <div class="item-price">${item.pricePerGram.toFixed(3)} ₽/г</div>
+                    <button class="delete-btn" onclick="deleteItem('mass', ${item.id})">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderPiece() {
+        const container = document.getElementById('piece-list');
+        if (pieceItems.length === 0) {
+            container.innerHTML = '<div class="empty">Пока нет позиций. Добавьте пачку бумаги для сравнения.</div>';
+            return;
+        }
+
+        const minPiece = Math.min(...pieceItems.map(i => i.pricePerPiece));
+        container.innerHTML = pieceItems.map(item => {
+            const isBest = item.pricePerPiece === minPiece;
+            return `
+                <div class="item ${isBest ? 'best' : ''}">
+                    <div class="item-info">
+                        <div class="item-title">${item.name} ${isBest ? '<span class="badge">Выгодно</span>' : ''}</div>
+                        <div class="item-sub">
+                            Штук: ${item.count} | Цена: ${item.price} ₽ 
+                            ${item.discount > 0 ? `(-${item.discount}% = ${item.priceWithDiscount.toFixed(2)} ₽)` : ''}
+                        </div>
+                    </div>
+                    <div class="item-price">${item.pricePerPiece.toFixed(2)} ₽/шт</div>
+                    <button class="delete-btn" onclick="deleteItem('piece', ${item.id})">✕</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Инициализация
+    saveAndRender();
+</script>
+</body>
+</html>
